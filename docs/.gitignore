@@ -1,0 +1,13 @@
+*
+
+# Keep sources
+!src/
+!src/**
+# Keep basic doc files
+!.gitignore
+!conf.py
+!index.rst
+
+# Discard all cache folders
+**/__pycache__/
+**/__pycache__/**

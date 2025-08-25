@@ -1,0 +1,119 @@
+# ====================================================================================================================================
+# @author     Krzysztof Pierczyk (krzysztof.pierczyk@gmail.com)
+# @maintainer Krzysztof Pierczyk (krzysztof.pierczyk@gmail.com)
+# @date       Monday, 25th August 2025 9:54:16 am
+# @modified   Monday, 25th August 2025 12:28:27 pm by Krzysztof Pierczyk (k.pierczyk@wb.com.pl)
+#
+#
+# @copyright TrustedGuys © 2025
+# ====================================================================================================================================
+
+# ================================================= Build environment configuration ================================================ #
+
+[build-system]
+build-backend = "setuptools.build_meta"
+requires      = [
+    "wheel      >= 0.45.1",
+    "setuptools >= 80.4",
+]
+
+# ============================================================= Project ============================================================ #
+
+[project]
+name            = "pypackage-template"
+dynamic         = [ "version" ]
+authors         = [ { name="Krzysztof Pierczyk", email="krzysztof.pierczyk@gmail.com" } ]
+description     = "Modern template for Python packages"
+license         = "MIT"
+readme          = "readme.md"
+requires-python = ">=3.12"
+dependencies    = [
+    "pygame >=2.6.1,< 3.0",
+]
+
+# =========================================================== Setuptools =========================================================== #
+
+[tool.setuptools.dynamic]
+version = { attr = "pypackage_template.__version__" } # Version loaded from code instead of duplicated in pyproject.toml
+[tool.setuptools.packages.find]
+where = [ "src" ]
+
+# ==================================================== Development dependencies ==================================================== #
+
+[dependency-groups]
+
+# Developers dependencies
+dev = [
+    "pre-commit >= 4.2.0",
+]
+
+# Documentation dependencies
+docs = [
+    "sphinx                 >= 8.1.3",
+    "docutils               >= 0.21.2",
+    "sphinx-rtd-theme       >= 3.0.0",
+    "sphinx-pyproject       >= 0.3.0",
+    "sphinx-autoapi         >= 3.4.0",
+    "sphinxcontrib-napoleon >= 0.7",
+    "astroid                >= 3", # @see https://github.com/readthedocs/readthedocs.org/issues/11975
+]
+
+# Linting dependencies
+lint = [
+    "flake8-pyproject >= 1.2.3,   < 2.0",
+    "flake8           >= 7.2.0,   < 8.0",
+    "pylint           >= 3.3.6,   < 4.0",
+    "pyright          >= 1.1.400, < 2.0",
+]
+
+# Developers dependencies
+test = [
+    "pytest     >= 8.3,   < 9.0",
+    "pytest-cov >= 6.1.1, < 7.0",
+]
+
+# ============================================================= Linting ============================================================ #
+
+[tool.flake8]
+max-line-length = 135
+extend-ignore = [
+    "D101", "D102", "D103", "D104", "D107", "D201", "D202", "D205", "D211", "D400",
+    "E302",
+    "I100", "I201",
+    "F401",
+]
+
+[tool.pylint]
+max-line-length = 135
+output-format = "colorized"
+disable = [ ]
+
+[tool.pyright]
+include = [ "src" ]
+
+# ============================================================= Testing ============================================================ #
+
+[tool.coverage.run]
+branch = true
+
+[tool.pytest.ini_options]
+minversion = "6.0"
+pythonpath = [ "src" ]
+testpaths = [ "tests" ]
+filterwarnings = "error"
+xfail_strict = true
+addopts = [
+    "--import-mode=importlib",
+    "--cov=pypackage_template",
+]
+
+# =========================================================== Executables ========================================================== #
+
+# As a cool feature of the modern setuptools packages, you can have `entrypoints` in you package,
+# i.e. functions for which buildsystem will generate executable scripts that you can then run directly
+# from command line after installing the package.
+[project.scripts]
+pypackage-template-app = "pypackage_template.cli:main"
+pypackage-template-yet-cooler-app = "pypackage_template.cli:cooler_main" # Actually you can have as many entrypoints as you want
+
+# ================================================================================================================================== #

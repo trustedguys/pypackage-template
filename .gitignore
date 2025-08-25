@@ -1,0 +1,39 @@
+*
+
+# Keep CI/CD files
+!.github/
+!.github/**
+# Keep docs
+!docs/
+!docs/**
+# Keep source code
+!src/
+!src/**
+# Keep tests code
+!tests/
+!tests/**
+# Keep package files
+!.gitignore
+!.pre-commit-config.yaml
+!pyproject.toml
+!readme.md
+!setup.py
+
+# Discard all build & install folders
+**/build/
+**/build/**
+**/dist/
+**/dist/**
+# Discard all cache folders
+**/.pytest_cache/
+**/.pytest_cache/**
+**/__pycache__/
+**/__pycache__/**
+**/dist/
+**/dist/**
+**/*.c
+**/*.so
+**/*.dll
+# Don't publish pip outcomes
+**/*.egg-info/
+**/*.egg-info/**

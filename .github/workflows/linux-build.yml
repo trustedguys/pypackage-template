@@ -1,0 +1,135 @@
+# ====================================================================================================================================
+# @author     Krzysztof Pierczyk (krzysztof.pierczyk@gmail.com)
+# @maintainer Krzysztof Pierczyk (krzysztof.pierczyk@gmail.com)
+# @date       Friday, 2nd May 2025 10:14:24 am
+# @modified   Monday, 25th August 2025 9:47:37 am by Krzysztof Pierczyk (k.pierczyk@wb.com.pl)
+#
+#
+# @copyright Finnegans Technologies © 2025
+# ====================================================================================================================================
+
+name: Linux build
+
+# ============================================================ Triggers ============================================================ #
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'main'
+      - 'develop'
+  merge_group:
+  pull_request:
+    branches:
+      - 'main'
+      - 'develop'
+
+# ============================================================== Jobs ============================================================== #
+
+jobs:
+
+  ubuntu-build:
+    runs-on: ubuntu-latest
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+
+          python -m pip install --upgrade pip
+
+          # Install package itself (use [full] dependencies set if exists; has no effect otherwise)
+          pip install .[full]
+
+          # Install development dependencies
+          pip install build
+          pip install --group docs
+          pip install --group lint
+          pip install --group test
+
+      # -------------------------------------------------------------
+      # 1. Build package: this step will run standard Python build
+      #    frontend app called (i'm dead serious) 'build'. It will
+      #    produce so called `sdist` (source distribution) and
+      #    `bdist` (built distribution, a.k.a. wheel) packages that
+      #    can be installed using pip. These can be found in the
+      #    artifacts section of the workflow run after the workflow
+      #    is finished.
+      # -------------------------------------------------------------
+      - name: Build package
+        run: |
+          python -m build \
+            --sdist \
+            --wheel \
+            --outdir ./dist/
+
+      # -------------------------------------------------------------
+      # 2. Lint package: this step will run popular linters
+      #    (customary name for static code analysis tools) like
+      #    `flake8`, `pylint` and `pyright` to check the code for
+      #    common issues that can lead to bugs or poor code
+      #    quality.
+      # -------------------------------------------------------------
+      - name: Lint package
+        run: |
+          flake8 src/
+          pylint src/
+          pyright src/
+
+      # -------------------------------------------------------------
+      # 3. Test package: this step will run tests using `pytest`
+      #    testing framework. You did write tests, right? Right?
+      # -------------------------------------------------------------
+      - name: Test package
+        run: |
+          pytest tests/ \
+            --cov=src/ \
+            --cov-report=term
+
+      # -------------------------------------------------------------
+      # 4. Build documentation: this step will build the package
+      #    documentation using `Sphinx` documentation generator.
+      #    The generated documentation can be found in the
+      #    artifacts section of the workflow run after the workflow
+      #    is finished.
+      # -------------------------------------------------------------
+      - name: Build documentation
+        run: |
+
+          sphinx-build -b html \
+            docs/ \
+            docs/_build/html/
+
+      # -------------------------------------------------------------
+      # 5. Uploading artifacts: this step will upload the
+      #    generated distributions (sdist and bdist) and the
+      #    generated documentation to the artifacts section of
+      #    the workflow run.
+      # -------------------------------------------------------------
+      - name: Upload sdsit artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sdist
+          path: ./dist/*.tar.gz
+          retention-days: 30
+      - name: Upload bdist artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: bdist
+          path: ./dist/*.whl
+          retention-days: 30
+      - name: Upload documentation artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: documentation
+          path: docs/_build/html/
+          retention-days: 30
+
+# ================================================================================================================================== #

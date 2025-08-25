@@ -1,0 +1,26 @@
+# ====================================================================================================================================
+# @author     Krzysztof Pierczyk (krzysztof.pierczyk@gmail.com)
+# @maintainer Krzysztof Pierczyk (krzysztof.pierczyk@gmail.com)
+# @date       Saturday, 17th May 2025 9:59:02 am
+# @modified   Monday, 26th May 2025 8:34:01 pm by Krzysztof Pierczyk (krzysztof.pierczyk@gmail.com)
+#
+#
+# @copyright Finnegans Technologies © 2025
+# ====================================================================================================================================
+
+repos:
+
+# Standard pre-commit hooks
+- repo: https://github.com/pre-commit/pre-commit-hooks
+  rev: v3.2.0
+  hooks:
+  - id: trailing-whitespace
+  - id: end-of-file-fixer
+  - id: check-yaml
+  - id: check-added-large-files
+
+# Detect secrets
+- repo: https://github.com/Yelp/detect-secrets
+  rev: v1.5.0
+  hooks:
+  - id: detect-secrets
